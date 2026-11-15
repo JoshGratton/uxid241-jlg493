@@ -20,3 +20,21 @@ A web app built with PHP and MySQL for UXID241 at Drexel University. By the end 
 < Week6: "Used Claude for help creating the category selector as well as the banners for each recipe ad recipe page">
 < Week7: "Used Clade to help hash password and set image paths for website">
 < Week8: "Used Claude to help put all images into recipe page + ensuring the edit recipe page is functional">
+
+## Admin login
+
+After running `schema.sql`, an admin account is seeded automatically:
+
+- **Email:** admin@cookbook.local
+- **Password:** joshisgreat
+
+Visit `/login.php` to sign in. Change the password after first login.
+
+## Features
+
+- **Recipe listing** — home page shows all recipes with title, category, and image
+- **Recipe detail** — full ingredients, step-by-step instructions with photos, and tips
+- **Search & filter** — search by title keyword and filter by category (both use prepared statements)
+- **Admin CRUD** — authenticated admin can add, edit, and delete recipes
+- **Image upload** — recipe images validated by real MIME type (not filename), stored safely
+- **REST API** — `GET /api/recipes.php` returns all recipes as JSON; `POST` requires login
