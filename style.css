@@ -735,3 +735,113 @@ footer a:hover {
     grid-column: 1 / -1;
     letter-spacing: 0.06em;
 }
+
+
+/* Error box */
+.error-box {
+    background: #2a1515;
+    border: 1px solid #c03030;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    color: #f08080;
+}
+.error-box p {
+    margin: 0 0 .25rem;
+}
+.error-box p:last-child { margin: 0; }
+
+/* Form sections */
+.form-section {
+    border: 1px solid var(--border, #252836);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.form-section legend {
+    font-weight: 600;
+    font-size: .9rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--accent, #c9933a);
+    padding: 0 .5rem;
+}
+.form-section label {
+    display: block;
+    font-size: .875rem;
+    font-weight: 600;
+    margin: .75rem 0 .25rem;
+    color: var(--text, #e8e2d8);
+}
+.form-section input[type="text"],
+.form-section input[type="number"],
+.form-section input[type="file"],
+.form-section textarea {
+    width: 100%;
+    background: var(--bg, #0f0e0c);
+    color: var(--text, #e8e2d8);
+    border: 1px solid var(--border, #252836);
+    border-radius: 6px;
+    padding: .5rem .75rem;
+    font-size: .9rem;
+    font-family: inherit;
+}
+.form-section input[type="file"] {
+    padding: .4rem .5rem;
+    cursor: pointer;
+}
+.form-section textarea { resize: vertical; }
+
+.form-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.form-row > div { flex: 1; min-width: 100px; }
+
+.required { color: var(--accent, #c9933a); }
+
+.field-hint {
+    font-size: .78rem;
+    color: var(--text-muted, #8a8070);
+    margin: 0;
+}
+label .field-hint {
+    display: block;
+    font-weight: 400;
+    margin-top: .1rem;
+}
+
+/* Ingredient rows */
+.ingredient-row {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    margin-bottom: .5rem;
+    flex-wrap: wrap;
+}
+.ingredient-row input { background: var(--bg, #0f0e0c); }
+
+/* Step entries */
+.step-entry {
+    border-left: 3px solid var(--accent, #c9933a);
+    padding-left: .75rem;
+    margin-bottom: 1rem;
+}
+.step-entry label { margin-top: 0; }
+.step-entry input,
+.step-entry textarea { margin-bottom: .4rem; }
+
+/* Remove row button */
+.btn-remove-row {
+    background: none;
+    border: 1px solid #553333;
+    color: #c06060;
+    border-radius: 4px;
+    padding: .2rem .5rem;
+    cursor: pointer;
+    font-size: .8rem;
+}
+.btn-remove-row:hover { border-color: #c03030; color: #f08080; }
+
+.btn-sm { font-size: .8rem; padding: .35rem .8rem; }
