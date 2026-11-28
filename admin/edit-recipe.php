@@ -240,7 +240,7 @@ if (empty($_SESSION['csrf_token'])) {
             <div class="step-row-edit" style="margin-bottom:1rem;border:1px solid var(--border);padding:1rem;">
                 <p style="font-family:system-ui;font-size:0.68rem;color:var(--text-dim);margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.1em;">Step <?= $i + 1 ?></p>
                 <textarea name="step_instruction[]" rows="3"
-                          style="width:100%;margin-bottom:0.5rem;"><?= htmlspecialchars($step['instruction']) ?></textarea>
+                          style="width:100%;margin-bottom:0.5rem;"><?= htmlspecialchars($step['instructions']) ?></textarea>
                 <input type="text" name="step_image[]"
                        value="<?= htmlspecialchars($step['image'] ?? '') ?>"
                        placeholder="Step image path (optional)" style="width:100%;margin:0;">

@@ -891,3 +891,14 @@ INSERT INTO tips (id, recipe_id, tip_title, tip_text, image, tip_type) VALUES
   (22, 36, 'Peel Garlic', 'If you\'re cooking with us, you\'re using garlic in virtually every recipe. Don\'t waste any more time trying to peel it! Check out the video for a quick tip.', 'images/tilapia-black-lentil-salad/tip.jpg', 'how_to'),
   (23, 40, 'Separate Leafy Greens from the Stems', 'Check out this simple trick for separating the stems and leaves of one of our favorite ingredients: kale. You won\'t even need a knife!', 'images/tuscan-chicken-green-lentil-stew/tip.jpg', 'how_to'),
   (24, 16, 'Sweet Potato', 'Despite its name, the sweet potato is not related to the group of vegetables we know as "potatoes"—rather, the sweet potato is actually a member of the morning glory family. Columbus brought the tropical root crop back to Europe from the Americas. It was eagerly adopted by Europeans and given the title of "potato" (from the indigenous Taino name, "batata"). Years later, in 1537, when the white potato first arrived in Europe, locals began referring to both vegetables as "potatoes," creating a confusion that persists today. Sweet potatoes are enjoyed in both regular and "baby" varieties—smaller versions of the vegetable that are renowned for their sweet flavor and tender flesh.', 'images/pimento-cheeseburgers/tip.jpg', 'ingredient_spotlight');
+  CREATE TABLE IF NOT EXISTS users (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email         VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO users (email, password_hash) VALUES (
+  'admin@cookbook.local',
+  '$2y$12$Kgi1XkrIlR0Q07I/B4Kve.Ig.EejjQt52KtJ87VtbMXzBIdJndv6S'
+);
