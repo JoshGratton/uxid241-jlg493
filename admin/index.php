@@ -4,7 +4,12 @@ require_once '../require_login.php';
 require_once '../config.php';
 
 $recipes = mysqli_fetch_all(
-    mysqli_execute_query($conn, 'SELECT id, title, category_id AS category, created_at FROM recipes ORDER BY created_at DESC'),
+   $recipes = mysqli_fetch_all(
+    mysqli_execute_query($conn,
+        'SELECT r.id, r.title, c.name AS category, r.created_at
+         FROM recipes r
+         LEFT JOIN categories c ON c.id = r.category_id
+         ORDER BY r.created_at DESC'),
     MYSQLI_ASSOC
 );
 ?>

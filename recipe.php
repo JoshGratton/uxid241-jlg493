@@ -12,7 +12,7 @@ if ($id <= 0) {
 
 // Load recipe
 $recipe = mysqli_fetch_assoc(
-    mysqli_execute_query($conn, 'SELECT id, slug, title, subtitle, category_id AS category, servings, description, main_image, created_at FROM recipes WHERE id = ?', [$id])
+    mysqli_execute_query($conn, 'SELECT id, slug, title, subtitle, category_id AS category, servings, description, main_image, ingredients_image, created_at FROM recipes WHERE id = ?', [$id])
 );
 if ($recipe === null) {
     header('Location: index.php');
@@ -115,6 +115,11 @@ $site_title = 'The Cookbook';
         <!-- Ingredients column -->
         <div class="ingredients-col">
             <p class="recipe-section-title">Ingredients</p>
+            <?php if (!empty($recipe['ingredients_image'])): ?>
+                <img src="<?= htmlspecialchars($recipe['ingredients_image']) ?>"
+                     alt="Ingredients"
+                     class="ingredients-image">
+            <?php endif; ?>
             <?php if (!empty($ingredients)): ?>
             <ul class="ingredients-list">
                 <?php foreach ($ingredients as $ing): ?>
