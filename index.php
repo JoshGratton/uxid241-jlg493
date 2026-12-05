@@ -13,7 +13,7 @@ try {
   exit('Connection failed: ' . $e->getMessage());
 }
 
-$cat_result = mysqli_query($conn, 'SELECT id, name FROM categories ORDER BY name');
+$cat_result = mysqli_query($conn, 'SELECT id, name FROM categories ORDER BY created_at');
 $categories = mysqli_fetch_all($cat_result, MYSQLI_ASSOC);
 
 $query = isset($_GET['q']) ? trim($_GET['q']) : '';

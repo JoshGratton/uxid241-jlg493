@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case Study — PHP Cookbook</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      background: #f9f7f4;
+      color: #1a1a1a;
+      line-height: 1.75;
+      font-size: 17px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: #111;
+      color: #fff;
+      padding: 80px 24px 60px;
+      text-align: center;
+    }
+    .hero img {
+      width: 100%;
+      max-width: 860px;
+      height: 420px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      margin: 0 auto 36px;
+    }
+    .hero-label {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 11px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: #aaa;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: normal;
+      letter-spacing: -.01em;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+    .hero-sub {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 15px;
+      color: #bbb;
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── Sections ── */
+    section {
+      padding: 56px 0;
+      border-bottom: 1px solid #e0dcd6;
+    }
+    section:last-of-type { border-bottom: none; }
+
+    h2 {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 11px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 20px;
+    }
+
+    h3 {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+
+    p { margin-bottom: 18px; }
+    p:last-child { margin-bottom: 0; }
+
+    /* ── Artifacts ── */
+    .artifact {
+      margin: 32px 0;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .artifact img {
+      width: 100%;
+      display: block;
+    }
+    .artifact figcaption {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 13px;
+      color: #666;
+      padding: 10px 16px;
+      border-top: 1px solid #eee;
+      background: #fafafa;
+    }
+
+    /* ── Two-up comparison ── */
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 32px 0;
+    }
+    @media (max-width: 540px) {
+      .compare { grid-template-columns: 1fr; }
+    }
+    .compare figure {
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .compare img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      height: 200px;
+    }
+    .compare figcaption {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 12px;
+      color: #666;
+      padding: 8px 12px;
+      border-top: 1px solid #eee;
+      background: #fafafa;
+      text-align: center;
+    }
+
+    /* ── Code snippet ── */
+    .code-block {
+      margin: 28px 0;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #ddd;
+    }
+    .code-label {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 12px;
+      color: #aaa;
+      background: #1e1e1e;
+      padding: 8px 16px;
+      letter-spacing: .05em;
+    }
+    pre {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 20px 16px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      font-family: 'Courier New', Courier, monospace;
+    }
+    .kw  { color: #569cd6; }
+    .fn  { color: #dcdcaa; }
+    .str { color: #ce9178; }
+    .cm  { color: #6a9955; font-style: italic; }
+    .tag { color: #4ec9b0; }
+
+    /* ── Schema table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 28px 0;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 14px;
+    }
+    th {
+      background: #111;
+      color: #fff;
+      text-align: left;
+      padding: 10px 14px;
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+    td {
+      padding: 9px 14px;
+      border-bottom: 1px solid #e8e4df;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #f5f3f0; }
+    code {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      background: #eee;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    /* ── Results strip ── */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin: 28px 0;
+    }
+    .stat {
+      background: #111;
+      color: #fff;
+      border-radius: 6px;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 12px;
+      color: #aaa;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 13px;
+      color: #aaa;
+    }
+    footer a { color: #888; }
+  </style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <img src="images/case-study/hero.png" alt="PHP Cookbook — final homepage screenshot">
+  <p class="hero-label">DIGM — Web Development</p>
+  <h1>Building a PHP Recipe Cookbook</h1>
+  <p class="hero-sub">A full-stack web application connecting design and backend development</p>
+</div>
+
+<div class="container">
+
+  <!-- 
+       OVERVIEW
+   -->
+  <section id="overview">
+    <h2>Overview</h2>
+    <h3>A fully functional recipe site, built from scratch with PHP and MySQL</h3>
+    <p>
+      This project is a dynamic cookbook web application built with PHP, MySQL, and HTML/CSS. It
+      displays a curated collection of 40 recipes pulled from a live database, complete with
+      step-by-step instructions, photography, and an admin panel for managing content. The site is
+      hosted on Drexel's Westphal server and version-controlled on GitHub.
+    </p>
+    <p>
+      The goal was to build something genuinely usable — not a demo, but a real site with a real
+      backend. That meant wiring up a relational database, writing server-side PHP to query it, and
+      making design decisions about how information should flow from a database row to a finished
+      recipe page.
+    </p>
+  </section>
+
+  <!-- 
+       CONTEXT & CHALLENGE
+   -->
+  <section id="context">
+    <h2>Context &amp; Challenge</h2>
+    <h3>Bridging design experience with backend development for the first time</h3>
+    <p>
+      Coming into this project, I had solid experience with HTML, CSS, and front-end design — but
+      little to no background in server-side code. PHP was new to me, and so was the idea of
+      connecting a web page to a live database. The challenge was not just learning the syntax but
+      understanding a fundamentally different way of thinking about how a site works: data lives in
+      one place, templates in another, and PHP stitches them together on every request.
+    </p>
+    <p>
+      The dataset itself added complexity. The recipe content — 40 dishes, each with multiple
+      steps, images, and metadata — came as large export files. Getting that data into phpMyAdmin
+      cleanly, in the right format and in the right order, turned out to be one of the harder
+      problems of the project.
+    </p>
+    <p>
+      I also wanted the finished product to look like something I was proud to put my name on.
+      That meant balancing two things at once: figuring out how backend code works while making
+      deliberate design decisions about layout, color, and user experience.
+    </p>
+  </section>
+
+  <!-- 
+       PROCESS & INSIGHT
+  -->
+  <section id="process">
+    <h2>Process &amp; Insight</h2>
+    <h3>Design decisions, database structure, and what broke along the way</h3>
+
+    <p>
+      One of my earliest decisions was the visual direction: a sleek dark mode. Dark backgrounds
+      give food photography a lot of room to breathe, and the contrast makes the site feel
+      polished and professional rather than generic. Having free range on the design was something
+      I took seriously.
+    </p>
+
+    <p>
+      The layout of each recipe page required careful thought. I settled on a structure where the
+      hero image and chef's note sit at the top, then the ingredients column runs alongside the
+      beginning of the step-by-step instructions. That arrangement mirrors how most people
+      actually cook — referencing the ingredient list while following the steps — rather than
+      forcing them to scroll back and forth.
+    </p>
+
+    <!-- DB Schema artifact -->
+    <figure class="artifact">
+      <table>
+        <thead>
+          <tr><th>Table</th><th>Key columns</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>recipes</code></td>
+            <td><code>id, slug, title, category_id, main_image, ingredients_image, image_folder</code></td>
+            <td>One row per recipe; stores all metadata and image paths</td>
+          </tr>
+          <tr>
+            <td><code>steps</code></td>
+            <td><code>id, recipe_id, step_number, step_title, instructions, image</code></td>
+            <td>One row per step; foreign key links back to recipes</td>
+          </tr>
+          <tr>
+            <td><code>categories</code></td>
+            <td><code>id, name</code></td>
+            <td>Lookup table for protein type (chicken, fish, vegetarian…)</td>
+          </tr>
+        </tbody>
+      </table>
+      <figcaption>Database schema — jlg493_db on Drexel's Westphal MySQL server</figcaption>
+    </figure>
+
+    <p>
+      The admin panel required a different kind of thinking. I wanted it to be as frictionless as
+      possible, so I designed the input form to follow the natural order of a recipe: name first,
+      then description, then ingredients, then images, then steps. That way whoever is adding a
+      recipe doesn't have to jump around — they can move straight down the form.
+    </p>
+
+    <p>
+      The biggest technical challenge was the step images. Each recipe has between four and eight
+      steps, and each step has a corresponding photo. The image filenames were long and specific,
+      and they had to match exactly what was stored in the database. The original export files
+      were large and unwieldy, and getting them into a format phpMyAdmin could accept — without
+      truncating paths or losing rows — took significant troubleshooting. At one point, phpMyAdmin
+      was silently cutting off long strings in query results, making it look like data was correct
+      when it wasn't. The fix was to export the tables as CSV and read the full paths from there.
+    </p>
+
+    <!-- Before/After comparison -->
+    <div class="compare">
+      <figure>
+        <img src="images/case-study/before.png" alt="Recipe page before — wrong cover photos">
+        <figcaption>Before — incorrect cover photos</figcaption>
+      </figure>
+      <figure>
+        <img src="images/case-study/after.png" alt="Recipe page after — correct cover photos">
+        <figcaption>After — correct photos restored</figcaption>
+      </figure>
+    </div>
+
+    <p>
+      Timing was another issue. Halfway through the quarter the site had almost no CSS and no
+      images loaded. That crunch at the end made every remaining problem harder than it needed
+      to be, because fixing one thing often meant revisiting the database, the PHP, and the
+      CSS all at once.
+    </p>
+  </section>
+
+  <!--
+       SOLUTION
+   -->
+  <section id="solution">
+    <h2>Solution</h2>
+    <h3>Server-side PHP connecting a MySQL database to a fully rendered recipe page</h3>
+
+    <p>
+      The core of the site is a single PHP template — <code>recipe.php</code> — that takes a
+      recipe slug from the URL, queries the database for that recipe and all its steps, and
+      renders everything into one complete page. The key server-side decision was how to handle
+      step images gracefully: rather than breaking the layout when an image is missing, the
+      template checks first and only outputs the image tag if a path exists.
+    </p>
+
+    <div class="code-block">
+      <div class="code-label">recipe.php — step image display</div>
+      <pre><span class="cm">&lt;!-- Only render the image element if the step has one --&gt;</span>
+<span class="tag">&lt;?php</span> <span class="kw">if</span> (!<span class="fn">empty</span>($step[<span class="str">'image'</span>])): <span class="tag">?&gt;</span>
+  <span class="tag">&lt;img</span>
+    src=<span class="str">"&lt;?= htmlspecialchars($step['image']) ?&gt;"</span>
+    alt=<span class="str">"Step &lt;?= (int) $step['step_number'] ?&gt;"</span>
+    class=<span class="str">"step-image"</span>
+  <span class="tag">&gt;</span>
+<span class="tag">&lt;?php</span> <span class="kw">endif</span>; <span class="tag">?&gt;</span></pre>
+    </div>
+
+    <p>
+      The <code>htmlspecialchars()</code> call sanitizes the image path before it reaches the
+      browser — a small but important security habit. The cast to <code>(int)</code> on the step
+      number ensures no raw user data is ever printed unescaped. These patterns repeat throughout
+      the template for every piece of database content that gets rendered.
+    </p>
+
+    <p>
+      The database connection is handled through <code>config.php</code>, which also includes a
+      polyfill for <code>mysqli_execute_query()</code> — a function added in PHP 8.2 that isn't
+      available on Drexel's older server. That polyfill lets the rest of the code use a clean,
+      modern API without worrying about the server's PHP version.
+    </p>
+
+    <!-- Final site screenshot -->
+    <figure class="artifact">
+      <img src="images/case-study/recipe-page.png" alt="Finished recipe detail page">
+      <figcaption>Finished recipe page — dark mode, hero image, ingredients alongside steps</figcaption>
+    </figure>
+  </section>
+
+  <!-- 
+       RESULTS
+   -->
+  <section id="results">
+    <h2>Results</h2>
+    <h3>A working full-stack application and a foundation in backend development</h3>
+
+    <div class="results-grid">
+      <div class="stat">
+        <span class="stat-num">40</span>
+        <span class="stat-label">Recipes</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">234</span>
+        <span class="stat-label">Step images</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">3</span>
+        <span class="stat-label">DB tables</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">Live</span>
+        <span class="stat-label">on Drexel server</span>
+      </div>
+    </div>
+
+    <p>
+      The site is live, all 40 recipes display correctly, and every step image appears in the
+      right sequence. The admin panel allows new recipes to be added and existing ones edited
+      without touching the code. The project is version-controlled on GitHub with a
+      <code>config.example.php</code> so anyone can clone and run it locally.
+    </p>
+
+    <p>
+      Beyond the deliverable itself, the project accomplished what I set out to learn: I now
+      understand how PHP queries a database, how server-side templates work, how to structure
+      a relational schema, and how to debug problems that span the front end, the back end, and
+      the database at the same time. That kind of end-to-end thinking is something I didn't have
+      going in.
+    </p>
+
+    <p>
+      If I were starting over, I would get the data into the database much earlier in the
+      quarter. Almost every problem I ran into late — image paths, step ordering, missing
+      content — would have been easier to catch and fix with more time. Front-loading the data
+      work would have let me spend the back half of the quarter on design and polish instead
+      of troubleshooting.
+    </p>
+  </section>
+
+</div><!-- /container -->
+
+<footer>
+  <p>DIGM — Web Development &nbsp;·&nbsp; Drexel University Westphal College of Media Arts &amp; Design</p>
+  <p style="margin-top:8px;"><a href="https://digmstudents.westphal.drexel.edu/~jlg493/" target="_blank">View live site</a> &nbsp;·&nbsp; <a href="https://github.com/jlg493/cookbook" target="_blank">GitHub repository</a></p>
+</footer>
+
+</body>
+</html>

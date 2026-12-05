@@ -17,13 +17,13 @@ $success = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // ── 1. CSRF check ────────────────────────────────────────────────────────
+    // ── 1. CSRF check ─────
     if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
         http_response_code(403);
         die('Bad CSRF token');
     }
 
-    // ── 2. Text fields ───────────────────────────────────────────────────────
+    // ── 2. Text fields 
     $title       = trim($_POST['title']       ?? '');
     $description = trim($_POST['description'] ?? '');
     $servings    = (int) ($_POST['servings']  ?? 0);
@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Servings must be at least 1.';
     }
 
-    // ── 3. Image upload validation ───────────────────────────────────────────
+    // ── 3. Image upload validation 
     $main_image_path = null; // web-relative path stored in DB
 
     $file = $_FILES['main_image'] ?? null;
