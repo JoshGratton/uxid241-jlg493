@@ -39,3 +39,10 @@ Visit `/login.php` to sign in.
 - **Admin CRUD** — authenticated admin can add, edit, and delete recipes
 - **Image upload** — recipe images validated by real MIME type (not filename), stored safely
 - **REST API** — `GET /api/recipes.php` returns all recipes as JSON; `POST` requires login
+
+## Case Study
+
+A full write-up of the design decisions, challenges, and outcomes for this project:
+
+- **Case study page:** https://uxid241-jlg493.vercel.app/
+  
