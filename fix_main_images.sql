@@ -1,0 +1,44 @@
+-- fix_main_images.sql
+-- Sets the correct cover photo for all 40 recipes.
+-- Import after schema.sql.
+
+UPDATE recipes SET main_image = 'images/Recipe_Ancho-Orange_Chicken_with_Kale_Rice_Roasted_Carrots/0101_FPP_Chicken-Rice_97338_WEB_SQ_hi_res.jpg' WHERE id = 1;
+UPDATE recipes SET main_image = 'images/Recipe_Beef_Medallions_Mushroom_Sauce_with_Mashed_Potatoes/0101_2PM_Steak-Diane_97315_SQ_hi_res.jpg' WHERE id = 2;
+UPDATE recipes SET main_image = 'images/Recipe_Broccoli_Basil_Pesto_Sandwiches_with_Romaine_Citrus_Salad/1225_FPV_Pesto_-Broccoli-Sandwich_74916_WEB_SQ_hi_res.jpg' WHERE id = 3;
+UPDATE recipes SET main_image = 'images/Recipe_Broccoli_Mozzarella_Calzones_with_Caesar_Salad/0101_FPV_Broccoli-Calzones_97286_WEB_SQ_hi_res.jpg' WHERE id = 4;
+UPDATE recipes SET main_image = 'images/Recipe_Bucatini_Alfredo_with_Broccoli/0101_2PV1_Broccoli-Bucatini-Fettuccine_97230_SQ_hi_res.jpg' WHERE id = 5;
+UPDATE recipes SET main_image = 'images/Recipe_Bucatini_Tomato_Sauce_with_Roasted_Broccoli/1225_2PV1_Bucatini_100082_SQ_hi_res.jpg' WHERE id = 6;
+UPDATE recipes SET main_image = 'images/Recipe_Cheesy_Enchiladas_Rojas_with_Mushrooms_Kale/1120_FPV_Emchiladas_74891_WEB_SQ_hi_res.jpg' WHERE id = 7;
+UPDATE recipes SET main_image = 'images/Recipe_Crispy_Fish_Sandwiches_with_Tartar_Sauce_Roasted_Sweet_Potato_Wedges/0101_FPF_Crispy-Wild-Alaskan-Pollock_97377_WEB_SQ_hi_res.jpg' WHERE id = 8;
+UPDATE recipes SET main_image = 'images/Recipe_General_Tsos_Chicken_with_Bok_Choy_Jasmine_Rice/0101_2PRE07_General-Tsos-Chicken_97217_WEB_SQ_hi_res.jpg' WHERE id = 9;
+UPDATE recipes SET main_image = 'images/Recipe_HoisinGlazed_Pork_Chops_with_StirFried_Vegetables_Wonton_Noodles/0101_FPM_Pork-Chops_97303_WEB_SQ_hi_res.jpg' WHERE id = 10;
+UPDATE recipes SET main_image = 'images/Recipe_HoneyButter_Barramundi_with_Zaatar_Roasted_Vegetables/0108_FPF_Barramundi_0304_WEB_SQ_hi_res.jpg' WHERE id = 11;
+UPDATE recipes SET main_image = 'images/Recipe_Kale_Ricotta_Quiche_with_Romaine_Apple_Almond_Salad/0108_FPV_Kale-Quiche_97823_WEB_SQ_hi_res.jpg' WHERE id = 12;
+UPDATE recipes SET main_image = 'images/Recipe_MexicanSpiced_Barramundi_with_Kale_Sweet_Potato_Avocado_Salad/0108_2PF_Barramundi_98380_SQ_hi_res.jpg' WHERE id = 13;
+UPDATE recipes SET main_image = 'images/Recipe_Mushroom_Potato_Tacos_with_Romaine_Orange_Salad/1225_2PV2_Mushroom-Potato-Tacos_100074_SQ_hi_res.jpg' WHERE id = 14;
+UPDATE recipes SET main_image = 'images/Recipe_ParmesanCrusted_Chicken_with_Mashed_Sweet_Potatoes_Roasted_Broccoli/0108_FPP_Baked-Parmesan-Chicken_98333_WEB_Center_hi_res.jpg' WHERE id = 15;
+UPDATE recipes SET main_image = 'images/Recipe_Pimento_Cheeseburgers_with_Sweet_Potato_Oven_Fries/1120_2PRE08_Pimento-Burgers_93077_WEB_Right_hi_res.jpg' WHERE id = 16;
+UPDATE recipes SET main_image = 'images/Recipe_Pork_Chorizo_Tacos_with_Cheesy_Roasted_Potatoes/0101_2PRE08_Saucy-Chorizo_Tacos_97328_WEB_SQ_hi_res.jpg' WHERE id = 17;
+UPDATE recipes SET main_image = 'images/Recipe_Roasted_Broccoli_Fregola_Sarda_Salad_with_HardBoiled_Eggs_Tahini_Dressing/1218_2PV3_Brocoli-Fregola-Sarde_96640_SQ_hi_res.jpg' WHERE id = 18;
+UPDATE recipes SET main_image = 'images/Recipe_Roasted_Brussels_Sprout_Freekeh_Salad_with_Lemon_Yogurt_Barrel-Aged_Feta/1225_2PV3_Broccoli-Freekeh_100110_SQ_hi_res.jpg' WHERE id = 19;
+UPDATE recipes SET main_image = 'images/Recipe_Roasted_Cauliflower_Salad_with_Caper_Brown_Butter_Parmesan_Breadcrumbs/0101_2PV3_Roasted_Cauliflower-Kale-Salad_97243_SQ_hi_res.jpg' WHERE id = 20;
+UPDATE recipes SET main_image = 'images/Recipe_Roasted_Chicken_Fall_Vegetables_with_Cranberry_Ginger_Compote/1120_FPP_Roasted-Chicken_92314_WEB_SQ_hi_res.jpg' WHERE id = 21;
+UPDATE recipes SET main_image = 'images/Recipe_Roasted_Pork_Broccoli_with_Apple_Cheese_Sauce_Garlic_Breadcrumbs/0108_2PRE08_Roasted-Pork_98452_WEB_SQ_hi_res.jpg' WHERE id = 22;
+UPDATE recipes SET main_image = 'images/Recipe_Roasted_Red_Pepper_Pasta_with_LemonParmesan_Broccoli/0108_2PV1_Roasted-Pepper-Pasta_97907_SQ_hi_res.jpg' WHERE id = 23;
+UPDATE recipes SET main_image = 'images/Recipe_Roasted_Squash_Curry_with_Crispy_Mung_Beans_Jasmine_Rice/1127_2PV3_Vegetable-Curry_74908_WEB_SQ_hi_res.jpg' WHERE id = 24;
+UPDATE recipes SET main_image = 'images/Recipe_Roasted_Turkey_Breast_FarroEndive_Salad_with_Brown_Butter_Apple_Compote/1211_2PRE08_Turkey_98057_WEB_SQ_hi_res.jpg' WHERE id = 25;
+UPDATE recipes SET main_image = 'images/Recipe_Salmon_HoneyGlazed_Carrots_with_LemonSaffron_Yogurt_Sauce/1106_2PF_Salmon-Honey-Carrots_94837_SQ_hi_res.jpg' WHERE id = 26;
+UPDATE recipes SET main_image = 'images/Recipe_Seared_Chicken_Mashed_Potatoes_with_MapleGlazed_Carrots/0108_2PP_Chicken-Mashed-Potatoes_98562_SQ_hi_res.jpg' WHERE id = 27;
+UPDATE recipes SET main_image = 'images/Recipe_Seared_Steaks_Garlic_Butter_with_Oven_Fries/1127_FPM_Steak-Fries_94016_WEB_SQ_hi_res.jpg' WHERE id = 28;
+UPDATE recipes SET main_image = 'images/Recipe_Shiitake_Hoisin_Beef_Burgers_with_Miso_Mayonnaise_Roasted_Sweet_Potatoes/1204_FPM_Shiitake-Hoisin-Burger_94634_WEB_SQ_hi_res.jpg' WHERE id = 29;
+UPDATE recipes SET main_image = 'images/Recipe_Shrimp_Fra_Diavolo_with_Lumaca_Rigata_Pasta/0101_2PF_Shrimp-Fra-Diavolo_97454_SQ_hi_res.jpg' WHERE id = 30;
+UPDATE recipes SET main_image = 'images/Recipe_Smoked_Gouda_Mushroom_Flatbread_with_Endive_Apple_Salad/0101_2PV2_Smoky-Kale-Flatbread_97386_SQ_hi_res.jpg' WHERE id = 31;
+UPDATE recipes SET main_image = 'images/Recipe_Spicy_Chicken_Quesadillas_with_Beet_Orange_Salad/1127_2PP_Spicy-Chicken-Quesadillas_93502_SQ_hi_res.jpg' WHERE id = 32;
+UPDATE recipes SET main_image = 'images/Recipe_Spicy_Pork_Korean_Rice_Cakes_with_Bok_Choy/1225_FPM_Rice-Cakes_100092_WEB_SQ_hi_res.jpg' WHERE id = 33;
+UPDATE recipes SET main_image = 'images/Recipe_Sweet_Sour_Vegetable_StirFry_with_Fried_Eggs_Peanuts/0108_2PV2_Stir-Fry-Egg_0195_SQ_hi_res.jpg' WHERE id = 34;
+UPDATE recipes SET main_image = 'images/Recipe_Thai_Curry_Chicken_with_Carrots_Bok_Choy/1218_2PRE07_Thai-Curry-Chicken_96739_WEB_SQ_hi_res.jpg' WHERE id = 35;
+UPDATE recipes SET main_image = 'images/Recipe_Tilapia_Black_Lentil_Salad_with_Lemon_Pan_Sauce/1225_2PF_Tilapia_74912_SQ_hi_res.jpg' WHERE id = 36;
+UPDATE recipes SET main_image = 'images/Recipe_Togarashi_Chicken_Lettuce_Cups_with_Orange_Radishes/0108_2PRE07_Lettuce-Cups_AR_0264_WEB_SQ_hi_res.jpg' WHERE id = 37;
+UPDATE recipes SET main_image = 'images/Recipe_Top_Chef_Ginger-Marinated_Grassfed_Steaks_with_Stir-Fried_Vegetables_Jasmine_RiceBlue_A/0108_2PM_Ginger-Steak-Stirfry_98208_201_SQ_hi_res.jpg' WHERE id = 38;
+UPDATE recipes SET main_image = 'images/Recipe_Top_Chef_Seared_Grassfed_Steaks_with_Sweet_Chili-Glazed_Vegetables/0108_FPM_Seared-Steaks_97965_WEB_SQ_hi_res.jpg' WHERE id = 39;
+UPDATE recipes SET main_image = 'images/Recipe_Tuscan_Chicken_Green_Lentil_Stew_with_Goat_Cheese/0101_2PP_Chicken-Lentil-Stew_100567_SQ_hi_res.jpg' WHERE id = 40;
