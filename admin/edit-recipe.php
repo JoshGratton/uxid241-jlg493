@@ -41,8 +41,9 @@ $steps = mysqli_fetch_all(
 // --- Handle POST (form submission) ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Verify CSRF token
-    if (!isset($_POST['csrf_token']) ||
-        !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
+    $session_token = $_SESSION['csrf_token'] ?? '';
+    $posted_token  = (string) ($_POST['csrf_token'] ?? '');
+    if ($session_token === '' || !hash_equals($session_token, $posted_token)) {
         $errors[] = 'Invalid form submission. Please try again.';
     } else {
         // Collect and validate recipe fields

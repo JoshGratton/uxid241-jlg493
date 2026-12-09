@@ -24,7 +24,9 @@ $categories = mysqli_fetch_all(
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // ── 1. CSRF check ────────────────────────────────────────────────────────
-    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
+    $session_token = $_SESSION['csrf_token'] ?? '';
+    $posted_token  = (string) ($_POST['csrf_token'] ?? '');
+    if ($session_token === '' || !hash_equals($session_token, $posted_token)) {
         http_response_code(403);
         die('Bad CSRF token');
     }
