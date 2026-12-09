@@ -21,17 +21,28 @@ if ($recipe === null) {
 // ── Handle confirmed deletion ─────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // CSRF check
-    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
+    // CSRF check: the session must have a token AND the form must send the same one
+    $session_token = $_SESSION['csrf_token'] ?? '';
+    $posted_token  = (string) ($_POST['csrf_token'] ?? '');
+    if ($session_token === '' || !hash_equals($session_token, $posted_token)) {
         http_response_code(403);
         die('Bad CSRF token');
     }
 
-    // Delete related rows first (ingredients, steps, tips), then the recipe
-    mysqli_execute_query($conn, 'DELETE FROM ingredients WHERE recipe_id = ?', [$id]);
-    mysqli_execute_query($conn, 'DELETE FROM steps      WHERE recipe_id = ?', [$id]);
-    mysqli_execute_query($conn, 'DELETE FROM tips        WHERE recipe_id = ?', [$id]);
-    mysqli_execute_query($conn, 'DELETE FROM recipes     WHERE id = ?',        [$id]);
+    // Delete related rows first (ingredients, steps, tips), then the recipe.
+    // Transaction: either everything is deleted or nothing is.
+    mysqli_begin_transaction($conn);
+    try {
+        mysqli_execute_query($conn, 'DELETE FROM ingredients WHERE recipe_id = ?', [$id]);
+        mysqli_execute_query($conn, 'DELETE FROM steps WHERE recipe_id = ?', [$id]);
+        mysqli_execute_query($conn, 'DELETE FROM tips WHERE recipe_id = ?', [$id]);
+        mysqli_execute_query($conn, 'DELETE FROM recipes WHERE id = ?', [$id]);
+        mysqli_commit($conn);
+    } catch (mysqli_sql_exception $e) {
+        mysqli_rollback($conn);
+        http_response_code(500);
+        die('Could not delete the recipe. No changes were made.');
+    }
 
     header('Location: index.php?deleted=1');
     exit;
