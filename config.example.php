@@ -33,12 +33,16 @@ if (!function_exists('mysqli_execute_query')) {
     }
 }
 
-$db_host = '127.0.0.1';   // MAMP users: use '127.0.0.1:8889'
-$db_user = 'your_db_user';
-$db_pass = 'your_db_password';
+$db_host = '127.0.0.1:8889';   // MAMP users: '127.0.0.1:8889'
+$db_user = 'your_db_user';     // MAMP default: root
+$db_pass = 'your_db_password'; // MAMP default: root
 $db_name = 'cookbook';
 
-$conn = mysqli_connect($db_host, $db_user, $db_pass, $db_name);
-if (!$conn) {
-    die('Database connection failed: ' . mysqli_connect_error());
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+try {
+    $conn = mysqli_connect($db_host, $db_user, $db_pass, $db_name);
+    mysqli_set_charset($conn, 'utf8mb4');
+} catch (mysqli_sql_exception $e) {
+    exit('Database connection failed.');
 }

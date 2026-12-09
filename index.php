@@ -4,16 +4,7 @@ require 'config.php';
 
 $site_title = 'My Cookbook';
 
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-try {
-  $conn = mysqli_connect($db_host, $db_user, $db_pass, $db_name);
-  mysqli_set_charset($conn, 'utf8mb4');
-} catch (mysqli_sql_exception $e) {
-  exit('Connection failed: ' . $e->getMessage());
-}
-
-$cat_result = mysqli_query($conn, 'SELECT id, name FROM categories ORDER BY created_at');
+$cat_result = mysqli_query($conn, 'SELECT id, name FROM categories ORDER BY name');
 $categories = mysqli_fetch_all($cat_result, MYSQLI_ASSOC);
 
 $query = isset($_GET['q']) ? trim($_GET['q']) : '';
@@ -127,7 +118,7 @@ if ($query !== '' || $category_id > 0) {
         <img src="<?= htmlspecialchars($recipe['main_image']) ?>"
              alt="<?= htmlspecialchars($recipe['title']) ?>">
       <?php else: ?>
-        <div class="recipe-card-placeholder">🍽️</div>
+        <div class="recipe-card-placeholder">No image</div>
       <?php endif; ?>
       <div class="recipe-card-body">
         <?php if ($recipe['category']): ?>

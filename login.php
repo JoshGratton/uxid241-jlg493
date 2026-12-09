@@ -15,14 +15,6 @@ if (isset($_SESSION['user_id'])) {
     exit;
 }
 
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-try {
-    $conn = mysqli_connect($db_host, $db_user, $db_pass, $db_name);
-    mysqli_set_charset($conn, 'utf8mb4');
-} catch (mysqli_sql_exception $e) {
-    exit('Connection failed: ' . $e->getMessage());
-}
-
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
