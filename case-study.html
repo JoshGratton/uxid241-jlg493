@@ -342,6 +342,21 @@
             <td><code>id, name</code></td>
             <td>Lookup table for protein type (chicken, fish, vegetarian…)</td>
           </tr>
+                    <tr>
+            <td><code>ingredients</code></td>
+            <td><code>id, recipe_id, quantity, unit, name</code></td>
+            <td>One row per ingredient; foreign key links back to recipes</td>
+          </tr>
+          <tr>
+            <td><code>tips</code></td>
+            <td><code>id, recipe_id, tip_text</code></td>
+            <td>Chef's tips shown on a recipe page</td>
+          </tr>
+          <tr>
+            <td><code>users</code></td>
+            <td><code>id, email, password_hash</code></td>
+            <td>Admin accounts; passwords are stored as hashes, never as plain text</td>
+          </tr>
         </tbody>
       </table>
       <figcaption>Database schema — jlg493_db on Drexel's Westphal MySQL server</figcaption>
