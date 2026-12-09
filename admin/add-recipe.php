@@ -15,20 +15,25 @@ const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 $errors = [];
 $success = false;
 
+// Categories for the dropdown
+$categories = mysqli_fetch_all(
+    mysqli_query($conn, 'SELECT id, name FROM categories ORDER BY name'),
+    MYSQLI_ASSOC
+);
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // ── 1. CSRF check ─────
+    // ── 1. CSRF check ────────────────────────────────────────────────────────
     if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
         http_response_code(403);
         die('Bad CSRF token');
     }
 
-    // ── 2. Text fields 
+    // ── 2. Text fields ───────────────────────────────────────────────────────
     $title       = trim($_POST['title']       ?? '');
     $description = trim($_POST['description'] ?? '');
     $servings    = (int) ($_POST['servings']  ?? 0);
-    $prep_time   = (int) ($_POST['prep_time'] ?? 0);
-    $cook_time   = (int) ($_POST['cook_time'] ?? 0);
+    $category_id = (int) ($_POST['category_id'] ?? 0);
 
     if ($title === '') {
         $errors[] = 'Title is required.';
@@ -37,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Servings must be at least 1.';
     }
 
-    // ── 3. Image upload validation 
+    // ── 3. Image upload validation ───────────────────────────────────────────
     $main_image_path = null; // web-relative path stored in DB
 
     $file = $_FILES['main_image'] ?? null;
@@ -91,71 +96,97 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // ── 4. Insert recipe if no errors ────────────────────────────────────────
     if (empty($errors)) {
-        mysqli_execute_query(
-            $conn,
-            'INSERT INTO recipes
-               (title, description, servings, prep_time, cook_time, main_image)
-             VALUES (?, ?, ?, ?, ?, ?)',
-            [
-                $title,
-                $description ?: null,
-                $servings,
-                $prep_time  ?: null,
-                $cook_time  ?: null,
-                $main_image_path,
-            ]
-        );
-
-        $new_id = mysqli_insert_id($conn);
-
-        // ── 5. Ingredients ───────────────────────────────────────────────────
-        $ingredient_names = $_POST['ingredient_name']     ?? [];
-        $ingredient_qtys  = $_POST['ingredient_quantity'] ?? [];
-        $ingredient_units = $_POST['ingredient_unit']     ?? [];
-
-        foreach ($ingredient_names as $i => $name) {
-            $name = trim($name);
-            if ($name === '') {
-                continue;
-            }
-            mysqli_execute_query(
-                $conn,
-                'INSERT INTO ingredients (recipe_id, name, quantity, unit)
-                 VALUES (?, ?, ?, ?)',
-                [
-                    $new_id,
-                    $name,
-                    trim($ingredient_qtys[$i] ?? '') ?: null,
-                    trim($ingredient_units[$i] ?? '') ?: null,
-                ]
-            );
+        // Build a URL-friendly slug from the title, e.g. "Test Recipe" -> "test-recipe"
+        $base_slug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($title)), '-');
+        if ($base_slug === '') {
+            $base_slug = 'recipe';
+        }
+        // Make the slug unique by adding -2, -3, ... if it already exists
+        $slug = $base_slug;
+        $suffix = 2;
+        while (mysqli_fetch_assoc(
+            mysqli_execute_query($conn, 'SELECT id FROM recipes WHERE slug = ?', [$slug])
+        ) !== null) {
+            $slug = $base_slug . '-' . $suffix;
+            $suffix++;
         }
 
-        // ── 6. Steps ─────────────────────────────────────────────────────────
-        $step_titles  = $_POST['step_title']       ?? [];
-        $step_texts   = $_POST['step_instruction'] ?? [];
-
-        foreach ($step_texts as $i => $text) {
-            $text = trim($text);
-            if ($text === '') {
-                continue;
-            }
+        // Transaction: either the whole recipe saves or nothing does
+        mysqli_begin_transaction($conn);
+        try {
             mysqli_execute_query(
                 $conn,
-                'INSERT INTO steps (recipe_id, step_number, step_title, instructions)
-                 VALUES (?, ?, ?, ?)',
+                'INSERT INTO recipes
+                   (slug, title, category_id, servings, description, main_image)
+                 VALUES (?, ?, ?, ?, ?, ?)',
                 [
-                    $new_id,
-                    $i + 1,
-                    trim($step_titles[$i] ?? '') ?: null,
-                    $text,
+                    $slug,
+                    $title,
+                    $category_id > 0 ? $category_id : null,
+                    $servings,
+                    $description,
+                    $main_image_path,
                 ]
             );
-        }
 
-        // POST → Redirect → GET  (prevents duplicate submit on reload)
-        header('Location: index.php?added=' . $new_id);
-        exit;
+            $new_id = mysqli_insert_id($conn);
+
+            // ── 5. Ingredients ───────────────────────────────────────────────
+            $ingredient_names = $_POST['ingredient_name']     ?? [];
+            $ingredient_qtys  = $_POST['ingredient_quantity'] ?? [];
+            $ingredient_units = $_POST['ingredient_unit']     ?? [];
+
+            foreach ($ingredient_names as $i => $name) {
+                $name = trim($name);
+                if ($name === '') {
+                    continue;
+                }
+                mysqli_execute_query(
+                    $conn,
+                    'INSERT INTO ingredients (recipe_id, name, quantity, unit)
+                     VALUES (?, ?, ?, ?)',
+                    [
+                        $new_id,
+                        $name,
+                        trim($ingredient_qtys[$i] ?? ''),
+                        trim($ingredient_units[$i] ?? ''),
+                    ]
+                );
+            }
+
+            // ── 6. Steps ─────────────────────────────────────────────────────
+            $step_titles  = $_POST['step_title']       ?? [];
+            $step_texts   = $_POST['step_instruction'] ?? [];
+
+            $step_num = 1;
+            foreach ($step_texts as $i => $text) {
+                $text = trim($text);
+                if ($text === '') {
+                    continue;
+                }
+                mysqli_execute_query(
+                    $conn,
+                    'INSERT INTO steps (recipe_id, step_number, step_title, instructions)
+                     VALUES (?, ?, ?, ?)',
+                    [
+                        $new_id,
+                        $step_num,
+                        trim($step_titles[$i] ?? ''),
+                        $text,
+                    ]
+                );
+                $step_num++;
+            }
+
+            mysqli_commit($conn);
+
+            // POST → Redirect → GET  (prevents duplicate submit on reload)
+            header('Location: index.php?added=' . $new_id);
+            exit;
+        } catch (mysqli_sql_exception $e) {
+            mysqli_rollback($conn);
+            $errors[] = 'Could not save the recipe. No changes were made.';
+        }
     }
 }
 
@@ -218,19 +249,21 @@ if (empty($_SESSION['csrf_token'])) {
 
             <div class="form-row">
                 <div>
+                    <label for="category_id">Category</label>
+                    <select id="category_id" name="category_id">
+                        <option value="0">No category</option>
+                        <?php foreach ($categories as $cat): ?>
+                            <option value="<?= (int) $cat['id'] ?>"
+                                <?= (int) ($_POST['category_id'] ?? 0) === (int) $cat['id'] ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($cat['name']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
                     <label for="servings">Servings <span class="required">*</span></label>
                     <input type="number" id="servings" name="servings" min="1"
-                           value="<?= (int) ($_POST['servings'] ?? '') ?>">
-                </div>
-                <div>
-                    <label for="prep_time">Prep time (min)</label>
-                    <input type="number" id="prep_time" name="prep_time" min="0"
-                           value="<?= (int) ($_POST['prep_time'] ?? '') ?>">
-                </div>
-                <div>
-                    <label for="cook_time">Cook time (min)</label>
-                    <input type="number" id="cook_time" name="cook_time" min="0"
-                           value="<?= (int) ($_POST['cook_time'] ?? '') ?>">
+                           value="<?= htmlspecialchars((string) ($_POST['servings'] ?? '')) ?>">
                 </div>
             </div>
         </fieldset>
