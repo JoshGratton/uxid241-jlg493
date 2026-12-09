@@ -10,9 +10,10 @@ A full-stack recipe website built with PHP and MySQL for UXID241 at Drexel Unive
 1. Install and start MAMP.
 2. Place this project folder inside your MAMP `htdocs` directory.
 3. Open phpMyAdmin (http://localhost:8888/phpMyAdmin) and create a database called `cookbook`.
-4. Import `schema.sql` into that database to create the tables and seed data.
-5. Copy `config.example.php` to `config.php` and enter your database credentials (for MAMP, host `127.0.0.1:8889`, user `root`, password `root`).
-6. Visit http://localhost:8888/uxid241-jlg493/ in your browser.
+4. Import `schema.sql` into that database to create the tables and seed data
+5. Import `step_images_fixed.sql` the same way to attach the step photos to each recipe
+6. Copy `config.example.php` to `config.php` and fill in your database credentials
+7. Visit http://localhost:8888/uxid241-jlg493/ in your browser
 
 `config.php` is git-ignored so credentials are never committed.
 
