@@ -6,6 +6,7 @@ require 'config.php';
 session_set_cookie_params([
     'httponly' => true,   // JS can't read the cookie
     'samesite' => 'Lax',  // Limits cross-site sending
+    'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', // HTTPS only in production
 ]);
 session_start();
 
