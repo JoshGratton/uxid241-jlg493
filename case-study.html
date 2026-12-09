@@ -265,7 +265,7 @@
       hosted on Drexel's Westphal server and version-controlled on GitHub.
     </p>
     <p>
-      The goal was to build something genuinely usable — not a demo, but a real site with a real
+      The goal was to build something usable with a real site and
       backend. That meant wiring up a relational database, writing server-side PHP to query it, and
       making design decisions about how information should flow from a database row to a finished
       recipe page.
@@ -279,15 +279,15 @@
     <h2>Context &amp; Challenge</h2>
     <h3>Bridging design experience with backend development for the first time</h3>
     <p>
-      Coming into this project, I had solid experience with HTML, CSS, and front-end design — but
+      Coming into this project, I had solid experience with HTML, CSS, and front-end design, but
       little to no background in server-side code. PHP was new to me, and so was the idea of
       connecting a web page to a live database. The challenge was not just learning the syntax but
-      understanding a fundamentally different way of thinking about how a site works: data lives in
-      one place, templates in another, and PHP stitches them together on every request.
+      understanding a fundamentally different way of thinking about how a site works. Data lives in
+      one place, templates in another, and PHP stitches them together.
     </p>
     <p>
-      The dataset itself added complexity. The recipe content — 40 dishes, each with multiple
-      steps, images, and metadata — came as large export files. Getting that data into phpMyAdmin
+      The dataset itself added complexity. The recipe content (40 dishes), each with multiple
+      steps, images, and metadata came as large export files. Getting that data into phpMyAdmin
       cleanly, in the right format and in the right order, turned out to be one of the harder
       problems of the project.
     </p>
@@ -306,17 +306,17 @@
     <h3>Design decisions, database structure, and what broke along the way</h3>
 
     <p>
-      One of my earliest decisions was the visual direction: a sleek dark mode. Dark backgrounds
+      One of my earliest decisions was the visual direction. Dark backgrounds
       give food photography a lot of room to breathe, and the contrast makes the site feel
       polished and professional rather than generic. Having free range on the design was something
-      I took seriously.
+      I found exciting.
     </p>
 
     <p>
       The layout of each recipe page required careful thought. I settled on a structure where the
       hero image and chef's note sit at the top, then the ingredients column runs alongside the
       beginning of the step-by-step instructions. That arrangement mirrors how most people
-      actually cook — referencing the ingredient list while following the steps — rather than
+      actually cook, referencing the ingredient list while following the steps, rather than
       forcing them to scroll back and forth.
     </p>
 
@@ -330,12 +330,12 @@
           <tr>
             <td><code>recipes</code></td>
             <td><code>id, slug, title, category_id, main_image, ingredients_image, image_folder</code></td>
-            <td>One row per recipe; stores all metadata and image paths</td>
+            <td>One row per recipe. Stores all metadata and image paths</td>
           </tr>
           <tr>
             <td><code>steps</code></td>
             <td><code>id, recipe_id, step_number, step_title, instructions, image</code></td>
-            <td>One row per step; foreign key links back to recipes</td>
+            <td>One row per step. Foreign key links back to recipes</td>
           </tr>
           <tr>
             <td><code>categories</code></td>
@@ -345,7 +345,7 @@
                     <tr>
             <td><code>ingredients</code></td>
             <td><code>id, recipe_id, quantity, unit, name</code></td>
-            <td>One row per ingredient; foreign key links back to recipes</td>
+            <td>One row per ingredient. Foreign key links back to recipes</td>
           </tr>
           <tr>
             <td><code>tips</code></td>
@@ -355,7 +355,7 @@
           <tr>
             <td><code>users</code></td>
             <td><code>id, email, password_hash</code></td>
-            <td>Admin accounts; passwords are stored as hashes, never as plain text</td>
+            <td>Admin accounts. Passwords are stored as hashes, never as plain text</td>
           </tr>
         </tbody>
       </table>
@@ -366,20 +366,20 @@
       The admin panel required a different kind of thinking. I wanted it to be as frictionless as
       possible, so I designed the input form to follow the natural order of a recipe: name first,
       then description, then ingredients, then images, then steps. That way whoever is adding a
-      recipe doesn't have to jump around — they can move straight down the form.
+      recipe doesn't have to jump around the site.
     </p>
 
     <p>
       The biggest technical challenge was the step images. Each recipe has between four and eight
       steps, and each step has a corresponding photo. The image filenames were long and specific,
       and they had to match exactly what was stored in the database. The original export files
-      were large and unwieldy, and getting them into a format phpMyAdmin could accept — without
-      truncating paths or losing rows — took significant troubleshooting. At one point, phpMyAdmin
+      were very large, and getting them into a format phpMyAdmin could accept without
+      shortening the paths or losing rows took significant troubleshooting. At one point, phpMyAdmin
       was silently cutting off long strings in query results, making it look like data was correct
       when it wasn't. The fix was to export the tables as CSV and read the full paths from there.
     </p>
 
-    <!-- Before/After comparison -->
+    <!-- After comparison -->
     <div class="compare">
       <figure>
         <img src="images/case-study/before.png" alt="Recipe page before — wrong cover photos">
@@ -410,7 +410,7 @@
       The core of the site is a single PHP template — <code>recipe.php</code> — that takes a
       recipe slug from the URL, queries the database for that recipe and all its steps, and
       renders everything into one complete page. The key server-side decision was how to handle
-      step images gracefully: rather than breaking the layout when an image is missing, the
+      step images gracefully, rather than breaking the layout when an image is missing, the
       template checks first and only outputs the image tag if a path exists.
     </p>
 
@@ -428,14 +428,14 @@
 
     <p>
       The <code>htmlspecialchars()</code> call sanitizes the image path before it reaches the
-      browser — a small but important security habit. The cast to <code>(int)</code> on the step
+      browser. It's a small but important security habit. The cast to <code>(int)</code> on the step
       number ensures no raw user data is ever printed unescaped. These patterns repeat throughout
       the template for every piece of database content that gets rendered.
     </p>
 
     <p>
       The database connection is handled through <code>config.php</code>, which also includes a
-      polyfill for <code>mysqli_execute_query()</code> — a function added in PHP 8.2 that isn't
+      polyfill for <code>mysqli_execute_query()</code> which is a function added in PHP 8.2 that isn't
       available on Drexel's older server. That polyfill lets the rest of the code use a clean,
       modern API without worrying about the server's PHP version.
     </p>
@@ -460,7 +460,7 @@
         <span class="stat-label">Recipes</span>
       </div>
       <div class="stat">
-        <span class="stat-num">234</span>
+        <span class="stat-num">233</span>
         <span class="stat-label">Step images</span>
       </div>
       <div class="stat">
@@ -490,8 +490,8 @@
 
     <p>
       If I were starting over, I would get the data into the database much earlier in the
-      quarter. Almost every problem I ran into late — image paths, step ordering, missing
-      content — would have been easier to catch and fix with more time. Front-loading the data
+      quarter. Almost every problem I ran into late, like image paths, step ordering, and missing
+      content would have been easier to catch and fix with more time. Front-loading the data
       work would have let me spend the back half of the quarter on design and polish instead
       of troubleshooting.
     </p>
