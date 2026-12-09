@@ -4,6 +4,9 @@ declare(strict_types=1);
 // Fallback for PHP older than 8.2 (like the Westphal server),
 // where mysqli_execute_query() doesn't exist yet.
 // On PHP 8.2+ the real function exists, so this block is skipped.
+// AI: asked Claude for a fallback for mysqli_execute_query() on the Westphal
+// server's older PHP, 2026 (Week 9). Claude wrote the function; I tested it on
+// MAMP and the live server.
 if (!function_exists('mysqli_execute_query')) {
     function mysqli_execute_query(mysqli $mysql, string $query, ?array $params = null): mysqli_result|bool
     {

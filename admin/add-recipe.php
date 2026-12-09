@@ -44,7 +44,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Servings must be at least 1.';
     }
 
-    // ── 3. Image upload validation ───────────────────────────────────────────
+    // AI: Claude wrote the image upload validation (getimagesize, MIME allowlist,
+// random filename, move_uploaded_file), Week 9. Dec 2026: Claude also fixed the
+// column names, slug generation and transaction to match my schema.
+    // ── 3. Image upload validation ─────
     $main_image_path = null; // web-relative path stored in DB
 
     $file = $_FILES['main_image'] ?? null;

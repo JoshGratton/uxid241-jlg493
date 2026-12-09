@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+// AI: Claude helped write this JSON endpoint (GET list, POST create with a
+// login check). Dec 2026: Claude fixed the column names and slug generation
+// after testing.
+
 // Set content type before any output
 header('Content-Type: application/json');
 

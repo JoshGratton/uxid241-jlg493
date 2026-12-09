@@ -30,7 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
     $user = mysqli_fetch_assoc($result);
 
-    
+    // AI: Claude helped with the password_verify login check and
+// session_regenerate_id (Weeks 7 and 9). I wrote the form and error message.
     if ($user !== null && password_verify($plain, $user['password_hash'])) { //It takes the password the user typed and the hash from the database and checks if they match
         // Swap to a fresh session id to prevent session fixation
         session_regenerate_id(true); //This gives the user a brand new session ID the moment they successfully log in

@@ -3,6 +3,10 @@ declare(strict_types=1);
 require_once '../require_login.php';
 require_once '../config.php';
 
+// AI: Claude helped with the CSRF check and the delete-then-reinsert pattern
+// (Week 9). Dec 2026: Claude corrected the column names and added a
+// transaction after I found errors while testing.
+
 $errors = [];
 $success = '';
 
