@@ -22,6 +22,12 @@ if ($recipe === null) {
     exit;
 }
 
+// --- Load categories for the dropdown ---
+$categories = mysqli_fetch_all(
+    mysqli_query($conn, 'SELECT id, name FROM categories ORDER BY name'),
+    MYSQLI_ASSOC
+);
+
 // --- Load existing ingredients and steps for this recipe ---
 $ingredients = mysqli_fetch_all(
     mysqli_execute_query($conn, 'SELECT * FROM ingredients WHERE recipe_id = ? ORDER BY id', [$id]),
@@ -42,10 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Collect and validate recipe fields
         $title       = trim($_POST['title'] ?? '');
         $description = trim($_POST['description'] ?? '');
-        $category    = trim($_POST['category'] ?? '');
+        $category_id = (int) ($_POST['category_id'] ?? 0);
         $servings    = (int) ($_POST['servings'] ?? 0);
-        $prep_time   = (int) ($_POST['prep_time'] ?? 0);
-        $cook_time   = (int) ($_POST['cook_time'] ?? 0);
         $main_image  = trim($_POST['main_image'] ?? '');
 
         if ($title === '') {
@@ -61,68 +65,84 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ing_names      = $_POST['ing_name']     ?? [];
 
         // Collect steps (posted as parallel arrays)
+        $step_titles       = $_POST['step_title']       ?? [];
         $step_instructions = $_POST['step_instruction'] ?? [];
         $step_images       = $_POST['step_image']       ?? [];
 
         if (empty($errors)) {
-            // Update recipe row
-            mysqli_execute_query(
-                $conn,
-                'UPDATE recipes
-                 SET title = ?, description = ?, category = ?,
-                     servings = ?, prep_time = ?, cook_time = ?, main_image = ?
-                 WHERE id = ?',
-                [$title, $description, $category,
-                 $servings, $prep_time, $cook_time, $main_image, $id]
-            );
+            $saved = false;
 
-            // Replace ingredients: delete then re-insert
-            mysqli_execute_query($conn, 'DELETE FROM ingredients WHERE recipe_id = ?', [$id]);
-            foreach ($ing_names as $i => $name) {
-                $name = trim($name);
-                if ($name === '') {
-                    continue;
-                }
-                $qty  = trim($ing_quantities[$i] ?? '');
-                $unit = trim($ing_units[$i] ?? '');
+            // Transaction: either everything saves or nothing does
+            mysqli_begin_transaction($conn);
+            try {
+                // Update recipe row
                 mysqli_execute_query(
                     $conn,
-                    'INSERT INTO ingredients (recipe_id, quantity, unit, name) VALUES (?, ?, ?, ?)',
-                    [$id, $qty, $unit, $name]
+                    'UPDATE recipes
+                     SET title = ?, description = ?, category_id = ?,
+                         servings = ?, main_image = ?
+                     WHERE id = ?',
+                    [$title, $description, $category_id > 0 ? $category_id : null,
+                     $servings, $main_image, $id]
                 );
-            }
 
-            // Replace steps: delete then re-insert
-            mysqli_execute_query($conn, 'DELETE FROM steps WHERE recipe_id = ?', [$id]);
-            $step_num = 1;
-            foreach ($step_instructions as $i => $instruction) {
-                $instruction = trim($instruction);
-                if ($instruction === '') {
-                    continue;
+                // Replace ingredients: delete then re-insert
+                mysqli_execute_query($conn, 'DELETE FROM ingredients WHERE recipe_id = ?', [$id]);
+                foreach ($ing_names as $i => $name) {
+                    $name = trim($name);
+                    if ($name === '') {
+                        continue;
+                    }
+                    $qty  = trim($ing_quantities[$i] ?? '');
+                    $unit = trim($ing_units[$i] ?? '');
+                    mysqli_execute_query(
+                        $conn,
+                        'INSERT INTO ingredients (recipe_id, quantity, unit, name) VALUES (?, ?, ?, ?)',
+                        [$id, $qty, $unit, $name]
+                    );
                 }
-                $img = trim($step_images[$i] ?? '');
-                mysqli_execute_query(
-                    $conn,
-                    'INSERT INTO steps (recipe_id, step_number, instruction, image) VALUES (?, ?, ?, ?)',
-                    [$id, $step_num, $instruction, $img !== '' ? $img : null]
-                );
-                $step_num++;
+
+                // Replace steps: delete then re-insert
+                mysqli_execute_query($conn, 'DELETE FROM steps WHERE recipe_id = ?', [$id]);
+                $step_num = 1;
+                foreach ($step_instructions as $i => $instruction) {
+                    $instruction = trim($instruction);
+                    if ($instruction === '') {
+                        continue;
+                    }
+                    $step_title = trim($step_titles[$i] ?? '');
+                    $img = trim($step_images[$i] ?? '');
+                    mysqli_execute_query(
+                        $conn,
+                        'INSERT INTO steps (recipe_id, step_number, step_title, instructions, image) VALUES (?, ?, ?, ?, ?)',
+                        [$id, $step_num, $step_title, $instruction, $img !== '' ? $img : null]
+                    );
+                    $step_num++;
+                }
+
+                mysqli_commit($conn);
+                $saved = true;
+            } catch (mysqli_sql_exception $e) {
+                mysqli_rollback($conn);
+                $errors[] = 'Could not save the recipe. No changes were made.';
             }
 
-            $success = 'Recipe updated successfully.';
+            if ($saved) {
+                $success = 'Recipe updated successfully.';
 
-            // Reload updated data to show in form
-            $recipe = mysqli_fetch_assoc(
-                mysqli_execute_query($conn, 'SELECT * FROM recipes WHERE id = ?', [$id])
-            );
-            $ingredients = mysqli_fetch_all(
-                mysqli_execute_query($conn, 'SELECT * FROM ingredients WHERE recipe_id = ? ORDER BY id', [$id]),
-                MYSQLI_ASSOC
-            );
-            $steps = mysqli_fetch_all(
-                mysqli_execute_query($conn, 'SELECT * FROM steps WHERE recipe_id = ? ORDER BY step_number', [$id]),
-                MYSQLI_ASSOC
-            );
+                // Reload updated data to show in form
+                $recipe = mysqli_fetch_assoc(
+                    mysqli_execute_query($conn, 'SELECT * FROM recipes WHERE id = ?', [$id])
+                );
+                $ingredients = mysqli_fetch_all(
+                    mysqli_execute_query($conn, 'SELECT * FROM ingredients WHERE recipe_id = ? ORDER BY id', [$id]),
+                    MYSQLI_ASSOC
+                );
+                $steps = mysqli_fetch_all(
+                    mysqli_execute_query($conn, 'SELECT * FROM steps WHERE recipe_id = ? ORDER BY step_number', [$id]),
+                    MYSQLI_ASSOC
+                );
+            }
         }
     }
 }
@@ -181,27 +201,20 @@ if (empty($_SESSION['csrf_token'])) {
         <label for="description">Description</label>
         <textarea id="description" name="description" rows="3"><?= htmlspecialchars($recipe['description'] ?? '') ?></textarea>
 
-        <label for="category">Category</label>
-        <input type="text" id="category" name="category"
-               value="<?= htmlspecialchars($recipe['category'] ?? '') ?>">
+        <label for="category_id">Category</label>
+        <select id="category_id" name="category_id">
+            <option value="0">No category</option>
+            <?php foreach ($categories as $cat): ?>
+                <option value="<?= (int) $cat['id'] ?>"
+                    <?= (int) ($recipe['category_id'] ?? 0) === (int) $cat['id'] ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($cat['name']) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
-            <div>
-                <label for="servings">Servings *</label>
-                <input type="number" id="servings" name="servings" min="1"
-                       value="<?= (int) ($recipe['servings'] ?? 2) ?>" required>
-            </div>
-            <div>
-                <label for="prep_time">Prep time (min)</label>
-                <input type="number" id="prep_time" name="prep_time" min="0"
-                       value="<?= (int) ($recipe['prep_time'] ?? 0) ?>">
-            </div>
-            <div>
-                <label for="cook_time">Cook time (min)</label>
-                <input type="number" id="cook_time" name="cook_time" min="0"
-                       value="<?= (int) ($recipe['cook_time'] ?? 0) ?>">
-            </div>
-        </div>
+        <label for="servings">Servings *</label>
+        <input type="number" id="servings" name="servings" min="1"
+               value="<?= (int) ($recipe['servings'] ?? 2) ?>" required>
 
         <label for="main_image">Main image path</label>
         <input type="text" id="main_image" name="main_image"
@@ -239,6 +252,8 @@ if (empty($_SESSION['csrf_token'])) {
             <?php foreach ($steps as $i => $step): ?>
             <div class="step-row-edit" style="margin-bottom:1rem;border:1px solid var(--border);padding:1rem;">
                 <p style="font-family:system-ui;font-size:0.68rem;color:var(--text-dim);margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.1em;">Step <?= $i + 1 ?></p>
+                <input type="hidden" name="step_title[]"
+                       value="<?= htmlspecialchars($step['step_title'] ?? '') ?>">
                 <textarea name="step_instruction[]" rows="3"
                           style="width:100%;margin-bottom:0.5rem;"><?= htmlspecialchars($step['instructions']) ?></textarea>
                 <input type="text" name="step_image[]"
@@ -280,6 +295,7 @@ function addStep() {
     row.style.cssText = 'margin-bottom:1rem;border:1px solid var(--border);padding:1rem;';
     row.innerHTML = `
         <p style="font-family:system-ui;font-size:0.68rem;color:var(--text-dim);margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.1em;">Step ${count}</p>
+        <input type="hidden" name="step_title[]" value="">
         <textarea name="step_instruction[]" rows="3" style="width:100%;margin-bottom:0.5rem;"></textarea>
         <input type="text" name="step_image[]" placeholder="Step image path (optional)" style="width:100%;margin:0;">
         <button type="button" onclick="this.closest('.step-row-edit').remove()"
