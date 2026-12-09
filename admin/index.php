@@ -4,14 +4,18 @@ require_once '../require_login.php';
 require_once '../config.php';
 
 $recipes = mysqli_fetch_all(
-   $recipes = mysqli_fetch_all(
-    mysqli_execute_query($conn,
+    mysqli_execute_query(
+        $conn,
         'SELECT r.id, r.title, c.name AS category, r.created_at
          FROM recipes r
-         LEFT JOIN categories c ON c.id = r.category_id
-         ORDER BY r.created_at DESC'),
+         LEFT JOIN categories c ON r.category_id = c.id
+         ORDER BY r.created_at DESC'
+    ),
     MYSQLI_ASSOC
 );
+
+$added   = isset($_GET['added']);
+$deleted = isset($_GET['deleted']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -40,6 +44,14 @@ $recipes = mysqli_fetch_all(
         <a href="add-recipe.php" class="btn">+ Add recipe</a>
     </div>
 
+    <?php if ($added): ?>
+        <p class="success">Recipe added successfully.</p>
+    <?php endif; ?>
+
+    <?php if ($deleted): ?>
+        <p class="success">Recipe deleted.</p>
+    <?php endif; ?>
+
     <?php if (empty($recipes)): ?>
         <p style="color:var(--text-muted);">No recipes yet. <a href="add-recipe.php">Add the first one.</a></p>
     <?php else: ?>
@@ -58,7 +70,7 @@ $recipes = mysqli_fetch_all(
             <tr>
                 <td><?= (int) $r['id'] ?></td>
                 <td><?= htmlspecialchars($r['title']) ?></td>
-                <td><?= (string)($r['category'] ?? '—') ?></td>
+                <td><?= htmlspecialchars($r['category'] ?? '—') ?></td>
                 <td><?= htmlspecialchars(substr($r['created_at'] ?? '', 0, 10)) ?></td>
                 <td>
                     <a href="../recipe.php?id=<?= (int) $r['id'] ?>">View</a>
