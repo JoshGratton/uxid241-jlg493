@@ -232,3 +232,4 @@ UPDATE steps SET image = 'images/Recipe_Tuscan_Chicken_Green_Lentil_Stew_with_Go
 UPDATE steps SET image = 'images/Recipe_Tuscan_Chicken_Green_Lentil_Stew_with_Goat_Cheese/0101_2PP_Chicken-Lentil-Stew_18500_WEB_high_feature.jpg' WHERE recipe_id = 40 AND step_number = 3;
 UPDATE steps SET image = 'images/Recipe_Tuscan_Chicken_Green_Lentil_Stew_with_Goat_Cheese/0101_2PP_Chicken-Lentil-Stew_18508_WEB_high_feature.jpg' WHERE recipe_id = 40 AND step_number = 4;
 UPDATE steps SET image = 'images/Recipe_Tuscan_Chicken_Green_Lentil_Stew_with_Goat_Cheese/0101_2PP_Chicken-Lentil-Stew_18520_WEB_high_feature.jpg' WHERE recipe_id = 40 AND step_number = 5;
+UPDATE steps SET image = NULL WHERE recipe_id = 40 AND step_number = 6;
